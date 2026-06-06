@@ -1,3 +1,4 @@
+cat > /mnt/user-data/outputs/snake.html << 'ENDOFFILE'
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,27 +7,13 @@
   <title>SNAKE — a party game</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: #0a0a0a;
-      color: #f0f0f0;
-      font-family: 'Courier New', monospace;
-      min-height: 100vh;
-    }
-    #app {
-      max-width: 480px;
-      margin: 0 auto;
-      min-height: 100vh;
-      position: relative;
-    }
+    body { background: #0a0a0a; color: #f0f0f0; font-family: 'Courier New', monospace; min-height: 100vh; }
+    #app { max-width: 480px; margin: 0 auto; min-height: 100vh; }
     .screen { padding: 24px; min-height: 100vh; display: none; }
     .screen.active { display: block; }
-
-    /* Typography */
     .label { font-size: 11px; letter-spacing: 4px; color: #888; text-transform: uppercase; margin-bottom: 8px; }
     .title-big { font-size: 64px; font-weight: bold; letter-spacing: -3px; line-height: 1; color: #c8f03d; margin-bottom: 16px; }
     .subtitle { font-size: 13px; color: #888; line-height: 1.8; margin-bottom: 48px; max-width: 260px; }
-
-    /* Buttons */
     .btn { display: block; width: 100%; padding: 14px 16px; border: none; border-radius: 4px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 13px; letter-spacing: 2px; cursor: pointer; text-align: left; }
     .btn-primary { background: #c8f03d; color: #000; }
     .btn-secondary { background: #141414; color: #f0f0f0; border: 1px solid #444 !important; }
@@ -36,94 +23,56 @@
     .btn-small { padding: 6px 14px; font-size: 11px; letter-spacing: 1px; width: auto; display: inline-block; }
     .btn + .btn { margin-top: 10px; }
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    /* Inputs */
-    input, textarea {
-      width: 100%;
-      background: #1c1c1c;
-      border: 1px solid #333;
-      border-radius: 4px;
-      padding: 10px 14px;
-      color: #f0f0f0;
-      font-family: 'Courier New', monospace;
-      font-size: 13px;
-      outline: none;
-      display: block;
-      margin-bottom: 16px;
-    }
+    input, textarea { width: 100%; background: #1c1c1c; border: 1px solid #333; border-radius: 4px; padding: 10px 14px; color: #f0f0f0; font-family: 'Courier New', monospace; font-size: 13px; outline: none; display: block; margin-bottom: 16px; }
     input.code-input { font-size: 24px; letter-spacing: 6px; text-align: center; text-transform: uppercase; }
     textarea { resize: none; }
-
-    /* Cards */
     .card { background: #1c1c1c; border-radius: 8px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid #444; }
     .card.winner { background: #1a1f0a; border-color: #c8f03d; }
     .card-row { display: flex; justify-content: space-between; align-items: center; }
-
-    /* Header row */
     .top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
     .top-bar-right { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-
-    /* Toast */
-    #toast {
-      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-      padding: 10px 20px; border-radius: 4px; font-weight: bold;
-      font-size: 14px; letter-spacing: 1px; z-index: 999;
-      white-space: nowrap; display: none; font-family: 'Courier New', monospace;
-    }
-
-    /* Modal */
-    #modal-overlay {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.9);
-      display: none; align-items: center; justify-content: center;
-      z-index: 998; padding: 24px;
-    }
+    #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 4px; font-weight: bold; font-size: 14px; letter-spacing: 1px; z-index: 999; white-space: nowrap; display: none; font-family: 'Courier New', monospace; }
+    #modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; z-index: 998; padding: 24px; }
     #modal-overlay.active { display: flex; }
     .modal { background: #1c1c1c; border: 1px solid #ff4444; border-radius: 8px; padding: 24px; width: 100%; max-width: 360px; }
-
-    /* Misc */
     .accent { color: #c8f03d; }
     .red { color: #ff4444; }
-    .dim { color: #888; }
     .error { color: #ff4444; font-size: 12px; margin-bottom: 12px; }
     .center { text-align: center; }
-    .ledger-entry { background: #141414; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; border-left: 3px solid #444; }
+    .ledger-entry { background: #141414; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; border-left: 3px solid #444; position: relative; }
     .ledger-entry.build { border-left-color: #c8f03d; }
     .ledger-entry.caught { opacity: 0.4; border-left-color: #ff4444; }
     .warning-box { background: #1c1c1c; border-radius: 6px; padding: 12px; margin-bottom: 20px; font-size: 12px; color: #888; line-height: 1.6; }
     .you-badge { font-size: 10px; color: #c8f03d; letter-spacing: 1px; }
     .flex-gap { display: flex; gap: 10px; }
-    .mt8 { margin-top: 8px; }
-    .mt16 { margin-top: 16px; }
-    .mt24 { margin-top: 24px; }
-    .mt28 { margin-top: 28px; }
-    .mb4 { margin-bottom: 4px; }
-    .mb8 { margin-bottom: 8px; }
-    .mb12 { margin-bottom: 12px; }
-    .mb20 { margin-bottom: 20px; }
-    .mb24 { margin-bottom: 24px; }
+    .mt8 { margin-top: 8px; } .mt24 { margin-top: 24px; } .mt28 { margin-top: 28px; }
+    .mb8 { margin-bottom: 8px; } .mb12 { margin-bottom: 12px; } .mb24 { margin-bottom: 24px; }
     .home-center { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }
     .stat-row { display: flex; gap: 16px; font-size: 11px; color: #888; margin-top: 8px; }
     .room-code-big { font-size: 52px; font-weight: bold; letter-spacing: 6px; color: #c8f03d; }
     .pts-big { font-size: 28px; font-weight: bold; }
-    .callout-card { background: #1c1c1c; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; border: 1px solid #444; }
+    .delete-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #555; font-size: 16px; cursor: pointer; font-family: 'Courier New', monospace; padding: 2px 6px; }
+    .delete-btn:hover { color: #ff4444; }
+    select { width: 100%; background: #1c1c1c; border: 1px solid #333; border-radius: 4px; padding: 10px 14px; color: #f0f0f0; font-family: 'Courier New', monospace; font-size: 13px; outline: none; display: block; margin-bottom: 16px; appearance: none; }
   </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- TOAST -->
   <div id="toast"></div>
 
-  <!-- MODAL -->
+  <!-- CALLOUT MODAL -->
   <div id="modal-overlay">
     <div class="modal">
-      <div class="label red mb12" id="modal-title">CALLING OUT LIE</div>
-      <div style="font-size:13px;color:#888;margin-bottom:6px" id="modal-lie-text"></div>
-      <div style="font-size:12px;color:#888;margin-bottom:20px" id="modal-lie-meta"></div>
-      <div style="font-size:13px;margin-bottom:20px" id="modal-body"></div>
+      <div class="label red mb12">REPORT CALLOUT</div>
+      <div style="font-size:13px;color:#888;margin-bottom:16px">Who caught you lying?</div>
+      <select id="callout-catcher-select"></select>
+      <div style="font-size:13px;color:#888;margin-bottom:8px">Which lie was caught?</div>
+      <select id="callout-lie-select"></select>
+      <div style="font-size:13px;margin-bottom:20px;margin-top:4px;color:#f0f0f0" id="modal-body"></div>
       <div class="flex-gap">
         <button class="btn btn-secondary btn-small" onclick="closeModal()">Cancel</button>
-        <button class="btn btn-danger btn-small" onclick="confirmCallout()">Confirm</button>
+        <button class="btn btn-danger btn-small" onclick="confirmCallout()">I Got Caught — Drink 🍺</button>
       </div>
     </div>
   </div>
@@ -148,8 +97,8 @@
     </div>
     <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">🐍 Original Lie</div><div style="font-size:12px;color:#888;line-height:1.6">Tell someone a lie. Log it with who you told. Worth 1 point if uncaught.</div></div>
     <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">🔱 Build on a Lie</div><div style="font-size:12px;color:#888;line-height:1.6">Carry someone else's lie to a new person. Worth 2 points — but the original liar can call you out.</div></div>
-    <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">🍺 Callout</div><div style="font-size:12px;color:#888;line-height:1.6">Catch someone lying? Call them out — they drink and lose their points. Or stay quiet and build on it yourself.</div></div>
-    <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">📋 The Ledger</div><div style="font-size:12px;color:#888;line-height:1.6">All lies are logged as proof. Disputes settled by the record.</div></div>
+    <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">🍺 Got Caught</div><div style="font-size:12px;color:#888;line-height:1.6">Caught lying in real life? Report it yourself — you lose your points and take a drink. Honesty is mandatory.</div></div>
+    <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">📋 Your Lies</div><div style="font-size:12px;color:#888;line-height:1.6">Only you can see your own lies. Delete a lie if someone caught you — that's your penalty.</div></div>
     <div class="card mb12"><div style="font-size:13px;font-weight:bold;margin-bottom:6px">🏆 Winning</div><div style="font-size:12px;color:#888;line-height:1.6">Most points at the end of the night wins £10.</div></div>
   </div>
 
@@ -201,17 +150,16 @@
         <div style="font-size:11px;color:#c8f03d" id="game-mystats">0 pts · 0 drinks 🍺</div>
       </div>
       <div class="flex-gap">
-        <button class="btn-icon" style="font-size:11px;letter-spacing:1px" onclick="forceRefresh()">↻</button>
-        <button class="btn-icon" style="font-size:11px;letter-spacing:1px" onclick="showScreen('leaderboard')">SCORES</button>
+        <button class="btn-icon" style="font-size:11px" onclick="forceRefresh()">↻</button>
+        <button class="btn-icon" style="font-size:11px" onclick="showScreen('leaderboard')">SCORES</button>
       </div>
     </div>
     <div class="label mb12">LOG A LIE</div>
     <button class="btn btn-primary mb8" style="font-size:13px;padding:16px;letter-spacing:2px" onclick="showScreen('log-original')">🐍 ORIGINAL LIE &nbsp; +1pt</button>
     <button class="btn btn-secondary mb24" style="font-size:13px;padding:16px;letter-spacing:2px" onclick="showScreen('log-build')">🔱 BUILD ON A LIE &nbsp; +2pts</button>
-    <div id="callout-section" style="display:none">
-      <div class="label mb12">CALL SOMEONE OUT</div>
-      <div id="callout-list"></div>
-    </div>
+    <div class="label mb12">MY LIES</div>
+    <div id="my-lies-list"></div>
+    <button class="btn btn-danger mt8" style="font-size:12px;padding:12px;letter-spacing:2px" onclick="openCalloutModal()">🍺 I GOT CAUGHT</button>
   </div>
 
   <!-- LOG ORIGINAL -->
@@ -250,20 +198,14 @@
       <span class="label accent" style="margin:0">LEADERBOARD</span>
     </div>
     <div id="lb-players"></div>
-    <div id="lb-ledger-section" style="display:none">
-      <div class="label mt28 mb12">THE LIE LEDGER</div>
-      <div id="lb-ledger"></div>
-    </div>
   </div>
 
 </div>
 
-<!-- Firebase -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-  // ── Firebase config ──────────────────────────────────────────────
   const firebaseConfig = {
     apiKey: "AIzaSyC7er64shGzCt-qx20PA8h2zlJiK6hs8K8",
     authDomain: "snake-86288.firebaseapp.com",
@@ -274,13 +216,10 @@
     appId: "1:941613683176:web:30be8e003447a42785145d"
   };
 
-  // ── State ─────────────────────────────────────────────────────────
-  let db, gameRef, unsubscribe;
+  let db, gameRef;
   let myId = null, myName = "", roomCode = "", isHost = false;
   let currentGame = null;
-  let pendingCallout = null;
 
-  // ── Helpers ───────────────────────────────────────────────────────
   const genCode = () => Math.random().toString(36).substring(2,6).toUpperCase();
   const ts = () => new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
   const el = id => document.getElementById(id);
@@ -307,15 +246,12 @@
     b.textContent = loading ? "LOADING..." : text;
   }
 
-  // ── Firebase init ─────────────────────────────────────────────────
   async function initFirebase() {
     try {
       const app = initializeApp(firebaseConfig);
       db = getDatabase(app);
       return true;
-    } catch(e) {
-      return false;
-    }
+    } catch(e) { return false; }
   }
 
   async function readGame(code) {
@@ -330,7 +266,7 @@
   }
 
   function subscribeToGame(code) {
-    if (unsubscribe) { off(gameRef); }
+    if (gameRef) off(gameRef);
     gameRef = ref(db, `games/${code}`);
     onValue(gameRef, snap => {
       if (snap.exists()) {
@@ -346,24 +282,21 @@
     if (screen === "lobby") renderLobby();
     if (screen === "game") renderGame();
     if (screen === "leaderboard") renderLeaderboard();
-    if (!isHost && currentGame.started && screen === "lobby") {
-      showScreen("game");
-    }
+    if (!isHost && currentGame.started && screen === "lobby") showScreen("game");
   }
 
-  // ── Create Game ───────────────────────────────────────────────────
   window.createGame = async function() {
     const name = el("create-name").value.trim();
     if (!name) return;
     el("create-error").style.display = "none";
     setLoading("create-btn", true, "CREATE ROOM →");
-    if (!db) { const ok = await initFirebase(); if (!ok) { showFirebaseError("create-error"); setLoading("create-btn", false, "CREATE ROOM →"); return; } }
+    if (!db) { const ok = await initFirebase(); if (!ok) { showErr("create-error","Firebase error"); setLoading("create-btn",false,"CREATE ROOM →"); return; } }
     const code = genCode();
     myId = Date.now();
     myName = name;
     roomCode = code;
     isHost = true;
-    const game = { code, started: false, players: { [myId]: { id: myId, name, points: 0, drinks: 0, lies: [] } }, allLies: [] };
+    const game = { code, started: false, players: { [myId]: { id: myId, name, points: 0, drinks: 0, lies: [] } } };
     await writeGame(code, game);
     currentGame = game;
     subscribeToGame(code);
@@ -373,20 +306,18 @@
     renderLobby();
   }
 
-  // ── Join Game ─────────────────────────────────────────────────────
   window.joinGame = async function() {
     const name = el("join-name").value.trim();
     const code = el("join-code").value.trim().toUpperCase();
     if (!name || !code) return;
     el("join-error").style.display = "none";
     setLoading("join-btn", true, "JOIN →");
-    if (!db) { const ok = await initFirebase(); if (!ok) { showFirebaseError("join-error"); setLoading("join-btn", false, "JOIN →"); return; } }
+    if (!db) { const ok = await initFirebase(); if (!ok) { showErr("join-error","Firebase error"); setLoading("join-btn",false,"JOIN →"); return; } }
     const g = await readGame(code);
-    if (!g) { showErr("join-error", "Room not found. Check the code."); setLoading("join-btn", false, "JOIN →"); return; }
-    if (g.started) { showErr("join-error", "Game already started."); setLoading("join-btn", false, "JOIN →"); return; }
+    if (!g) { showErr("join-error","Room not found."); setLoading("join-btn",false,"JOIN →"); return; }
+    if (g.started) { showErr("join-error","Game already started."); setLoading("join-btn",false,"JOIN →"); return; }
     const players = g.players || {};
-    const taken = Object.values(players).find(p => p.name.toLowerCase() === name.toLowerCase());
-    if (taken) { showErr("join-error", "That name is taken."); setLoading("join-btn", false, "JOIN →"); return; }
+    if (Object.values(players).find(p => p.name.toLowerCase()===name.toLowerCase())) { showErr("join-error","Name taken."); setLoading("join-btn",false,"JOIN →"); return; }
     myId = Date.now();
     myName = name;
     roomCode = code;
@@ -403,20 +334,13 @@
 
   function showErr(id, msg) { const e = el(id); e.textContent = msg; e.style.display = "block"; }
 
-  function showFirebaseError(errId) {
-    showErr(errId, "⚠️ Firebase not configured. See setup instructions below the game.");
-  }
-
-  // ── Start Game ────────────────────────────────────────────────────
   window.startGame = async function() {
     if (!currentGame) return;
-    const players = Object.values(currentGame.players || {});
-    if (players.length < 2) return;
+    if (Object.values(currentGame.players||{}).length < 2) return;
     await writeGame(roomCode, { ...currentGame, started: true });
     showScreen("game");
   }
 
-  // ── Render Lobby ──────────────────────────────────────────────────
   function renderLobby() {
     if (!currentGame) return;
     const players = Object.values(currentGame.players || {});
@@ -424,7 +348,7 @@
     el("lobby-players").innerHTML = players.map(p => `
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px">
         <span style="font-size:14px">${p.name}</span>
-        ${p.id === myId ? '<span class="you-badge">YOU</span>' : ''}
+        ${p.id===myId?'<span class="you-badge">YOU</span>':''}
       </div>`).join("");
     if (isHost) {
       el("lobby-start-btn").style.display = "block";
@@ -437,38 +361,46 @@
     }
   }
 
-  // ── Render Game Screen ────────────────────────────────────────────
   function renderGame() {
     if (!currentGame) return;
-    const players = currentGame.players || {};
-    const me = players[myId];
+    const me = (currentGame.players||{})[myId];
     if (!me) return;
     el("game-myname").textContent = myName;
     el("game-mystats").textContent = `${me.points} pts · ${me.drinks} drinks 🍺`;
 
-    // Callout section — lies not by me, not caught
-    const allLies = currentGame.allLies || [];
-    const callable = allLies.filter(l => !l.caught && l.lierId != myId);
-    const cs = el("callout-section");
-    const cl = el("callout-list");
-    if (callable.length > 0) {
-      cs.style.display = "block";
-      cl.innerHTML = callable.map(lie => `
-        <div class="callout-card">
-          <div style="display:flex;justify-content:space-between;margin-bottom:4px">
-            <span style="font-size:12px;color:#ff4444;font-weight:bold">${lie.lierName}</span>
-            <span style="font-size:11px;color:#888">${lie.time}</span>
-          </div>
-          <div style="font-size:13px;margin-bottom:4px">"${lie.text}"</div>
-          <div style="font-size:11px;color:#888;margin-bottom:10px">→ ${lie.target} · ${lie.type}</div>
-          <button class="btn btn-danger btn-small" onclick="openCallout(${lie.id})">CALL OUT</button>
-        </div>`).join("");
+    // Show only MY lies
+    const myLies = Array.isArray(me.lies) ? me.lies : [];
+    const list = el("my-lies-list");
+    if (myLies.length === 0) {
+      list.innerHTML = `<div style="font-size:12px;color:#555;margin-bottom:16px">No lies logged yet.</div>`;
     } else {
-      cs.style.display = "none";
+      list.innerHTML = myLies.map(lie => `
+        <div class="ledger-entry ${lie.type==='build'?'build':''} ${lie.caught?'caught':''}">
+          <button class="delete-btn" onclick="deleteLie(${lie.id})" title="Remove lie">×</button>
+          <div style="display:flex;gap:8px;margin-bottom:4px">
+            <span style="font-size:10px;color:${lie.type==='build'?'#c8f03d':'#888'};font-weight:bold">${lie.type.toUpperCase()}</span>
+            <span style="font-size:10px;color:#555">${lie.time}</span>
+            ${lie.caught?'<span style="font-size:10px;color:#ff4444">CAUGHT</span>':''}
+          </div>
+          <div style="font-size:13px;margin-bottom:4px;padding-right:24px">${lie.text}</div>
+          <div style="font-size:11px;color:#555">→ ${lie.target}${lie.builtFrom?` (built from ${lie.builtFrom})`:''}</div>
+        </div>`).join("");
     }
   }
 
-  // ── Log Original Lie ──────────────────────────────────────────────
+  window.deleteLie = async function(lieId) {
+    const fresh = await readGame(roomCode);
+    if (!fresh) return;
+    const me = fresh.players[myId];
+    const lies = Array.isArray(me.lies) ? me.lies : [];
+    const lie = lies.find(l => l.id == lieId);
+    if (!lie) return;
+    const pts = lie.type === "build" ? 2 : 1;
+    fresh.players[myId] = { ...me, points: Math.max(0, me.points - pts), lies: lies.filter(l => l.id != lieId) };
+    await writeGame(roomCode, fresh);
+    showToast("Lie removed", "#ff4444");
+  }
+
   window.logOriginalLie = async function() {
     const text = el("orig-lie").value.trim();
     const target = el("orig-target").value.trim();
@@ -477,17 +409,14 @@
     const fresh = await readGame(roomCode);
     if (!fresh) return;
     const me = fresh.players[myId];
-    const updatedLies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];
-    const allLies = Array.isArray(fresh.allLies) ? [...fresh.allLies, lie] : [lie];
-    fresh.players[myId] = { ...me, points: me.points + 1, lies: updatedLies };
-    fresh.allLies = allLies;
+    const lies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];
+    fresh.players[myId] = { ...me, points: me.points + 1, lies };
     await writeGame(roomCode, fresh);
     el("orig-lie").value = ""; el("orig-target").value = "";
     showScreen("game");
     showToast("+1 point — lie logged 🐍");
   }
 
-  // ── Log Build Lie ─────────────────────────────────────────────────
   window.logBuildLie = async function() {
     const source = el("build-source").value.trim();
     const text = el("build-lie").value.trim();
@@ -497,109 +426,87 @@
     const fresh = await readGame(roomCode);
     if (!fresh) return;
     const me = fresh.players[myId];
-    const updatedLies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];
-    const allLies = Array.isArray(fresh.allLies) ? [...fresh.allLies, lie] : [lie];
-    fresh.players[myId] = { ...me, points: me.points + 2, lies: updatedLies };
-    fresh.allLies = allLies;
+    const lies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];
+    fresh.players[myId] = { ...me, points: me.points + 2, lies };
     await writeGame(roomCode, fresh);
     el("build-source").value = ""; el("build-lie").value = ""; el("build-target").value = "";
     showScreen("game");
     showToast("+2 points — carry successful 🔱");
   }
 
-  // ── Callout ───────────────────────────────────────────────────────
-  window.openCallout = function(lieId) {
+  // ── Got Caught (self-report) ───────────────────────────────────────
+  window.openCalloutModal = function() {
     if (!currentGame) return;
-    const lie = (currentGame.allLies || []).find(l => l.id == lieId);
-    if (!lie) return;
-    pendingCallout = lie;
-    el("modal-lie-text").textContent = `"${lie.text}"`;
-    el("modal-lie-meta").textContent = `told to: ${lie.target} at ${lie.time}`;
-    el("modal-body").textContent = `${lie.lierName} loses their point(s) and drinks.`;
+    const me = (currentGame.players||{})[myId];
+    const myLies = Array.isArray(me?.lies) ? me.lies.filter(l => !l.caught) : [];
+    if (myLies.length === 0) { showToast("No active lies to report", "#888"); return; }
+
+    // Populate catchers (other players)
+    const others = Object.values(currentGame.players||{}).filter(p => p.id !== myId);
+    el("callout-catcher-select").innerHTML = others.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+
+    // Populate lies
+    el("callout-lie-select").innerHTML = myLies.map(l => `<option value="${l.id}">${l.text.substring(0,40)}... → ${l.target}</option>`).join("");
+
     el("modal-overlay").classList.add("active");
   }
 
   window.closeModal = function() {
     el("modal-overlay").classList.remove("active");
-    pendingCallout = null;
   }
 
   window.confirmCallout = async function() {
-    if (!pendingCallout) return;
-    const lie = pendingCallout;
+    const lieId = el("callout-lie-select").value;
     const fresh = await readGame(roomCode);
     if (!fresh) return;
-    const liar = fresh.players[lie.lierId];
-    if (liar) {
-      const deduct = lie.type === "build" ? 2 : 1;
-      fresh.players[lie.lierId] = { ...liar, points: Math.max(0, liar.points - deduct), drinks: liar.drinks + 1,
-        lies: (liar.lies || []).map(l => l.id == lie.id ? {...l, caught: true} : l) };
-    }
-    fresh.allLies = (fresh.allLies || []).map(l => l.id == lie.id ? {...l, caught: true} : l);
+    const me = fresh.players[myId];
+    const lies = Array.isArray(me.lies) ? me.lies : [];
+    const lie = lies.find(l => l.id == lieId);
+    if (!lie) return;
+    const pts = lie.type === "build" ? 2 : 1;
+    fresh.players[myId] = {
+      ...me,
+      points: Math.max(0, me.points - pts),
+      drinks: me.drinks + 1,
+      lies: lies.map(l => l.id == lieId ? {...l, caught: true} : l)
+    };
     await writeGame(roomCode, fresh);
     closeModal();
-    showToast("Called out! They drink 🍺", "#ff4444");
+    showToast("Caught! You drink 🍺", "#ff4444");
+    renderGame();
   }
 
-  // ── Force refresh ─────────────────────────────────────────────────
   window.forceRefresh = async function() {
     const g = await readGame(roomCode);
     if (g) { currentGame = g; renderGame(); }
   }
 
-  // ── Leaderboard ───────────────────────────────────────────────────
   function renderLeaderboard() {
     if (!currentGame) return;
-    const players = Object.values(currentGame.players || {}).sort((a,b) => b.points - a.points);
-    el("lb-players").innerHTML = players.map((p, i) => `
+    const players = Object.values(currentGame.players||{}).sort((a,b) => b.points - a.points);
+    el("lb-players").innerHTML = players.map((p,i) => `
       <div class="card ${i===0?'winner':''}" style="${i===0?'border-color:#c8f03d':''};margin-bottom:10px">
         <div class="card-row mb8">
           <div style="display:flex;align-items:center;gap:12px">
             <span style="font-size:18px">${i===0?"🏆":"#"+(i+1)}</span>
-            <span style="font-size:16px;font-weight:bold">${p.name}${p.id===myId?" 👈":""}</span>
+            <span style="font-size:16px;font-weight:bold">${p.name}${p.id==myId?" 👈":""}</span>
           </div>
           <span class="pts-big ${i===0?'accent':''}">${p.points}</span>
         </div>
         <div class="stat-row">
-          <span>${(p.lies||[]).filter(l=>!l.caught).length} active</span>
-          <span>${(p.lies||[]).filter(l=>l.caught).length} caught</span>
+          <span>${(Array.isArray(p.lies)?p.lies:[]).filter(l=>!l.caught).length} active lies</span>
+          <span>${(Array.isArray(p.lies)?p.lies:[]).filter(l=>l.caught).length} caught</span>
           <span style="color:${p.drinks>0?'#ff4444':'#888'}">${p.drinks} drinks 🍺</span>
         </div>
       </div>`).join("");
-
-    const allLies = currentGame.allLies || [];
-    const ls = el("lb-ledger-section");
-    if (allLies.length > 0) {
-      ls.style.display = "block";
-      el("lb-ledger").innerHTML = allLies.map(lie => `
-        <div class="ledger-entry ${lie.type==='build'?'build':''} ${lie.caught?'caught':''}">
-          <div style="display:flex;justify-content:space-between;margin-bottom:2px">
-            <span style="font-size:11px;font-weight:bold;color:${lie.type==='build'?'#c8f03d':'#888'}">${lie.lierName} · ${lie.type}</span>
-            <span style="font-size:10px;color:#888">${lie.time}${lie.caught?" · CAUGHT":""}</span>
-          </div>
-          <div style="font-size:12px">${lie.text}</div>
-          <div style="font-size:11px;color:#888;margin-top:2px">→ ${lie.target}${lie.builtFrom?` (built from ${lie.builtFrom})`:""}</div>
-        </div>`).join("");
-    } else {
-      ls.style.display = "none";
-    }
   }
 
-  // ── Enter key support ─────────────────────────────────────────────
   el("create-name").addEventListener("keydown", e => e.key==="Enter" && window.createGame());
   el("join-name").addEventListener("keydown", e => e.key==="Enter" && window.joinGame());
   el("join-code").addEventListener("input", e => e.target.value = e.target.value.toUpperCase());
 
-  // Init firebase on load silently
   initFirebase();
 </script>
-
-<!-- Setup instructions (hidden in normal use) -->
-<div style="display:none" id="setup-note">
-  To host your own game, create a free Firebase project at console.firebase.google.com,
-  enable Realtime Database, set rules to allow read/write, and replace the firebaseConfig
-  object in this file with your own config.
-</div>
-
 </body>
 </html>
+ENDOFFILE
