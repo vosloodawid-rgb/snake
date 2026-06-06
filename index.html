@@ -1,0 +1,620 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.3">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 13.0px 'Helvetica Neue'; min-height: 15.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;SNAKE — a party game&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; margin: 0; padding: 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: #0a0a0a;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: #f0f0f0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: 'Courier New', monospace;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#app {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>max-width: 480px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin: 0 auto;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>min-height: 100vh;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: relative;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.screen { padding: 24px; min-height: 100vh; display: none; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.screen.active { display: block; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Typography */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.label { font-size: 11px; letter-spacing: 4px; color: #888; text-transform: uppercase; margin-bottom: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.title-big { font-size: 64px; font-weight: bold; letter-spacing: -3px; line-height: 1; color: #c8f03d; margin-bottom: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.subtitle { font-size: 13px; color: #888; line-height: 1.8; margin-bottom: 48px; max-width: 260px; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Buttons */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn { display: block; width: 100%; padding: 14px 16px; border: none; border-radius: 4px; font-family: 'Courier New', monospace; font-weight: bold; font-size: 13px; letter-spacing: 2px; cursor: pointer; text-align: left; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-primary { background: #c8f03d; color: #000; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-secondary { background: #141414; color: #f0f0f0; border: 1px solid #444 !important; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-danger { background: #ff4444; color: #fff; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-ghost { background: none; border: none; color: #888; font-family: 'Courier New', monospace; font-size: 12px; letter-spacing: 2px; cursor: pointer; padding: 8px 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-icon { background: none; border: 1px solid #333; color: #888; border-radius: 4px; padding: 6px 12px; cursor: pointer; font-family: 'Courier New', monospace; font-size: 14px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn-small { padding: 6px 14px; font-size: 11px; letter-spacing: 1px; width: auto; display: inline-block; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn + .btn { margin-top: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn:disabled { opacity: 0.4; cursor: not-allowed; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Inputs */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input, textarea {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>width: 100%;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>background: #1c1c1c;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border: 1px solid #333;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>border-radius: 4px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 14px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>color: #f0f0f0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-family: 'Courier New', monospace;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 13px;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>outline: none;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: block;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>margin-bottom: 16px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input.code-input { font-size: 24px; letter-spacing: 6px; text-align: center; text-transform: uppercase; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>textarea { resize: none; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Cards */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card { background: #1c1c1c; border-radius: 8px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid #444; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card.winner { background: #1a1f0a; border-color: #c8f03d; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card-row { display: flex; justify-content: space-between; align-items: center; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Header row */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.top-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.top-bar-right { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Toast */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#toast {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed; top: 20px; left: 50%; transform: translateX(-50%);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>padding: 10px 20px; border-radius: 4px; font-weight: bold;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>font-size: 14px; letter-spacing: 1px; z-index: 999;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>white-space: nowrap; display: none; font-family: 'Courier New', monospace;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Modal */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#modal-overlay {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>position: fixed; inset: 0; background: rgba(0,0,0,0.9);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>display: none; align-items: center; justify-content: center;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>z-index: 998; padding: 24px;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>#modal-overlay.active { display: flex; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.modal { background: #1c1c1c; border: 1px solid #ff4444; border-radius: 8px; padding: 24px; width: 100%; max-width: 360px; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* Misc */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.accent { color: #c8f03d; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.red { color: #ff4444; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.dim { color: #888; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.error { color: #ff4444; font-size: 12px; margin-bottom: 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.center { text-align: center; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.ledger-entry { background: #141414; border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; border-left: 3px solid #444; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.ledger-entry.build { border-left-color: #c8f03d; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.ledger-entry.caught { opacity: 0.4; border-left-color: #ff4444; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.warning-box { background: #1c1c1c; border-radius: 6px; padding: 12px; margin-bottom: 20px; font-size: 12px; color: #888; line-height: 1.6; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.you-badge { font-size: 10px; color: #c8f03d; letter-spacing: 1px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.flex-gap { display: flex; gap: 10px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mt8 { margin-top: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mt16 { margin-top: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mt24 { margin-top: 24px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mt28 { margin-top: 28px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mb4 { margin-bottom: 4px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mb8 { margin-bottom: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mb12 { margin-bottom: 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mb20 { margin-bottom: 20px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mb24 { margin-bottom: 24px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.home-center { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.stat-row { display: flex; gap: 16px; font-size: 11px; color: #888; margin-top: 8px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.room-code-big { font-size: 52px; font-weight: bold; letter-spacing: 6px; color: #c8f03d; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.pts-big { font-size: 28px; font-weight: bold; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.callout-card { background: #1c1c1c; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; border: 1px solid #444; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1">&lt;div id="app"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- TOAST --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="toast"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- MODAL --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="modal-overlay"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="modal"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label red mb12" id="modal-title"&gt;CALLING OUT LIE&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:13px;color:#888;margin-bottom:6px" id="modal-lie-text"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:12px;color:#888;margin-bottom:20px" id="modal-lie-meta"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:13px;margin-bottom:20px" id="modal-body"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex-gap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-secondary btn-small" onclick="closeModal()"&gt;Cancel&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-danger btn-small" onclick="confirmCallout()"&gt;Confirm&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- HOME --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-home" class="screen active"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="home-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label" style="letter-spacing:6px;color:#c8f03d;margin-bottom:16px"&gt;A PARTY GAME&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="title-big"&gt;SNAKE&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="subtitle"&gt;Lie. Build. Betray.&lt;br&gt;Every uncaught lie is a point.&lt;br&gt;Get caught — you drink.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-primary mb8" style="font-size:15px;padding:14px 40px;letter-spacing:3px" onclick="showScreen('create')"&gt;CREATE GAME&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn btn-secondary mb8" style="font-size:15px;padding:14px 40px;letter-spacing:3px" onclick="showScreen('join')"&gt;JOIN GAME&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-ghost" onclick="showScreen('rules')"&gt;HOW TO PLAY&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- RULES --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-rules" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('home')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;HOW TO PLAY&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card mb12"&gt;&lt;div style="font-size:13px;font-weight:bold;margin-bottom:6px"&gt;🐍 Original Lie&lt;/div&gt;&lt;div style="font-size:12px;color:#888;line-height:1.6"&gt;Tell someone a lie. Log it with who you told. Worth 1 point if uncaught.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card mb12"&gt;&lt;div style="font-size:13px;font-weight:bold;margin-bottom:6px"&gt;🔱 Build on a Lie&lt;/div&gt;&lt;div style="font-size:12px;color:#888;line-height:1.6"&gt;Carry someone else's lie to a new person. Worth 2 points — but the original liar can call you out.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card mb12"&gt;&lt;div style="font-size:13px;font-weight:bold;margin-bottom:6px"&gt;🍺 Callout&lt;/div&gt;&lt;div style="font-size:12px;color:#888;line-height:1.6"&gt;Catch someone lying? Call them out — they drink and lose their points. Or stay quiet and build on it yourself.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card mb12"&gt;&lt;div style="font-size:13px;font-weight:bold;margin-bottom:6px"&gt;📋 The Ledger&lt;/div&gt;&lt;div style="font-size:12px;color:#888;line-height:1.6"&gt;All lies are logged as proof. Disputes settled by the record.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="card mb12"&gt;&lt;div style="font-size:13px;font-weight:bold;margin-bottom:6px"&gt;🏆 Winning&lt;/div&gt;&lt;div style="font-size:12px;color:#888;line-height:1.6"&gt;Most points at the end of the night wins £10.&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- CREATE --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-create" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('home')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;CREATE GAME&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Your name&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="create-name" type="text" placeholder="Enter your name..." maxlength="20" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="create-error" class="error" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary" id="create-btn" onclick="createGame()" style="font-size:14px;padding:14px;letter-spacing:3px"&gt;CREATE ROOM →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- JOIN --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-join" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('home')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;JOIN GAME&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Room code&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="join-code" type="text" class="code-input" placeholder="A3X9" maxlength="4" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Your name&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="join-name" type="text" placeholder="Enter your name..." maxlength="20" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="join-error" class="error" style="display:none"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary" id="join-btn" onclick="joinGame()" style="font-size:14px;padding:14px;letter-spacing:3px"&gt;JOIN →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- LOBBY --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-lobby" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="text-align:center;padding-top:20px;margin-bottom:32px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label" style="letter-spacing:4px"&gt;ROOM CODE&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="room-code-big" id="lobby-code"&gt;----&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-size:12px;color:#888;margin-top:8px"&gt;Share this with your friends&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label" id="lobby-player-count"&gt;PLAYERS (0)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lobby-players"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary mt24" id="lobby-start-btn" onclick="startGame()" style="font-size:14px;padding:14px;letter-spacing:3px;display:none"&gt;START GAME →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lobby-waiting" class="center mt24" style="font-size:12px;color:#888;display:none"&gt;Waiting for host to start...&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lobby-min-msg" class="center mt8" style="font-size:11px;color:#888;display:none"&gt;Need at least 2 players&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- GAME --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-game" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar-right"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="font-size:18px;font-weight:bold" id="game-myname"&gt;—&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="font-size:11px;color:#c8f03d" id="game-mystats"&gt;0 pts · 0 drinks 🍺&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex-gap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-icon" style="font-size:11px;letter-spacing:1px" onclick="forceRefresh()"&gt;↻&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn-icon" style="font-size:11px;letter-spacing:1px" onclick="showScreen('leaderboard')"&gt;SCORES&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label mb12"&gt;LOG A LIE&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary mb8" style="font-size:13px;padding:16px;letter-spacing:2px" onclick="showScreen('log-original')"&gt;🐍 ORIGINAL LIE &amp;nbsp; +1pt&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-secondary mb24" style="font-size:13px;padding:16px;letter-spacing:2px" onclick="showScreen('log-build')"&gt;🔱 BUILD ON A LIE &amp;nbsp; +2pts&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="callout-section" style="display:none"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label mb12"&gt;CALL SOMEONE OUT&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="callout-list"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- LOG ORIGINAL --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-log-original" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('game')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;LOG ORIGINAL LIE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;What was the lie?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;textarea id="orig-lie" rows="3" placeholder="Describe the lie..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Who did you tell it to?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="orig-target" type="text" placeholder="Their name..." /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary mt8" onclick="logOriginalLie()" style="font-size:14px;padding:14px;letter-spacing:3px"&gt;LOG LIE +1pt&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- LOG BUILD --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-log-build" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('game')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;BUILD ON A LIE&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="warning-box"&gt;⚠️ The original liar can call you out. You carry the risk.&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Whose lie are you building on?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="build-source" type="text" placeholder="Original liar's name..." /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;What did you say?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;textarea id="build-lie" rows="3" placeholder="How you extended the lie..."&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="label"&gt;Who did you tell it to?&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;input id="build-target" type="text" placeholder="Their name..." /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary mt8" onclick="logBuildLie()" style="font-size:14px;padding:14px;letter-spacing:3px"&gt;LOG BUILD +2pts&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- LEADERBOARD --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="screen-leaderboard" class="screen"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="top-bar"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button class="btn-icon" onclick="showScreen('game')"&gt;←&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span class="label accent" style="margin:0"&gt;LEADERBOARD&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lb-players"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lb-ledger-section" style="display:none"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="label mt28 mb12"&gt;THE LIE LEDGER&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="lb-ledger"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Firebase --&gt;</p>
+<p class="p1">&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">  </span>import { getDatabase, ref, set, get, onValue, off } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// const firebaseConfig = {</p>
+<p class="p1">  apiKey: "AIzaSyC7er64shGzCt-qx20PA8h2zlJiK6hs8K8",</p>
+<p class="p1">  authDomain: "snake-86288.firebaseapp.com",</p>
+<p class="p1">  databaseURL: "https://snake-86288-default-rtdb.europe-west1.firebasedatabase.app",</p>
+<p class="p1">  projectId: "snake-86288",</p>
+<p class="p1">  storageBucket: "snake-86288.firebasestorage.app",</p>
+<p class="p1">  messagingSenderId: "941613683176",</p>
+<p class="p1">  appId: "1:941613683176:web:30be8e003447a42785145d"</p>
+<p class="p1">};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── State ─────────────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let db, gameRef, unsubscribe;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let myId = null, myName = "", roomCode = "", isHost = false;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let currentGame = null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>let pendingCallout = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Helpers ───────────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const genCode = () =&gt; Math.random().toString(36).substring(2,6).toUpperCase();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const ts = () =&gt; new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>const el = id =&gt; document.getElementById(id);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function showToast(msg, color="#c8f03d") {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const t = el("toast");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>t.textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>t.style.background = color;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>t.style.color = color === "#c8f03d" ? "#000" : "#fff";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>t.style.display = "block";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setTimeout(() =&gt; t.style.display = "none", 2500);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.showScreen = function(name) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll(".screen").forEach(s =&gt; s.classList.remove("active"));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("screen-" + name).classList.add("active");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (name === "leaderboard") renderLeaderboard();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (name === "game") renderGame();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function setLoading(btnId, loading, text) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const b = el(btnId);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>b.disabled = loading;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>b.textContent = loading ? "LOADING..." : text;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Firebase init ─────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function initFirebase() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const app = initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>db = getDatabase(app);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch(e) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function readGame(code) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const snap = await get(ref(db, `games/${code}`));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return snap.exists() ? snap.val() : null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} catch { return null; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>async function writeGame(code, game) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await set(ref(db, `games/${code}`), game);</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function subscribeToGame(code) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (unsubscribe) { off(gameRef); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>gameRef = ref(db, `games/${code}`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>onValue(gameRef, snap =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (snap.exists()) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>currentGame = snap.val();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>onGameUpdate();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function onGameUpdate() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const screen = document.querySelector(".screen.active")?.id?.replace("screen-","");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (screen === "lobby") renderLobby();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (screen === "game") renderGame();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (screen === "leaderboard") renderLeaderboard();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!isHost &amp;&amp; currentGame.started &amp;&amp; screen === "lobby") {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showScreen("game");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Create Game ───────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.createGame = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const name = el("create-name").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!name) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("create-error").style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setLoading("create-btn", true, "CREATE ROOM →");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!db) { const ok = await initFirebase(); if (!ok) { showFirebaseError("create-error"); setLoading("create-btn", false, "CREATE ROOM →"); return; } }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const code = genCode();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>myId = Date.now();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>myName = name;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>roomCode = code;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>isHost = true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const game = { code, started: false, players: { [myId]: { id: myId, name, points: 0, drinks: 0, lies: [] } }, allLies: [] };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(code, game);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>currentGame = game;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>subscribeToGame(code);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setLoading("create-btn", false, "CREATE ROOM →");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("lobby-code").textContent = code;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showScreen("lobby");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderLobby();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Join Game ─────────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.joinGame = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const name = el("join-name").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const code = el("join-code").value.trim().toUpperCase();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!name || !code) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("join-error").style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setLoading("join-btn", true, "JOIN →");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!db) { const ok = await initFirebase(); if (!ok) { showFirebaseError("join-error"); setLoading("join-btn", false, "JOIN →"); return; } }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const g = await readGame(code);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!g) { showErr("join-error", "Room not found. Check the code."); setLoading("join-btn", false, "JOIN →"); return; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (g.started) { showErr("join-error", "Game already started."); setLoading("join-btn", false, "JOIN →"); return; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const players = g.players || {};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const taken = Object.values(players).find(p =&gt; p.name.toLowerCase() === name.toLowerCase());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (taken) { showErr("join-error", "That name is taken."); setLoading("join-btn", false, "JOIN →"); return; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>myId = Date.now();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>myName = name;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>roomCode = code;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>isHost = false;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updated = { ...g, players: { ...players, [myId]: { id: myId, name, points: 0, drinks: 0, lies: [] } } };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(code, updated);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>currentGame = updated;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>subscribeToGame(code);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>setLoading("join-btn", false, "JOIN →");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("lobby-code").textContent = code;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showScreen("lobby");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>renderLobby();</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function showErr(id, msg) { const e = el(id); e.textContent = msg; e.style.display = "block"; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>function showFirebaseError(errId) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showErr(errId, "⚠️ Firebase not configured. See setup instructions below the game.");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Start Game ────────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.startGame = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const players = Object.values(currentGame.players || {});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (players.length &lt; 2) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(roomCode, { ...currentGame, started: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showScreen("game");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Render Lobby ──────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function renderLobby() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const players = Object.values(currentGame.players || {});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("lobby-player-count").textContent = `PLAYERS (${players.length})`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("lobby-players").innerHTML = players.map(p =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span style="font-size:14px"&gt;${p.name}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>${p.id === myId ? '&lt;span class="you-badge"&gt;YOU&lt;/span&gt;' : ''}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`).join("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (isHost) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-start-btn").style.display = "block";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-start-btn").disabled = players.length &lt; 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-min-msg").style.display = players.length &lt; 2 ? "block" : "none";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-waiting").style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-start-btn").style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lobby-waiting").style.display = "block";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Render Game Screen ────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function renderGame() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const players = currentGame.players || {};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const me = players[myId];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!me) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("game-myname").textContent = myName;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("game-mystats").textContent = `${me.points} pts · ${me.drinks} drinks 🍺`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// Callout section — lies not by me, not caught</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const allLies = currentGame.allLies || [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const callable = allLies.filter(l =&gt; !l.caught &amp;&amp; l.lierId != myId);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cs = el("callout-section");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const cl = el("callout-list");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (callable.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cs.style.display = "block";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cl.innerHTML = callable.map(lie =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="callout-card"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="display:flex;justify-content:space-between;margin-bottom:4px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:12px;color:#ff4444;font-weight:bold"&gt;${lie.lierName}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:11px;color:#888"&gt;${lie.time}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:13px;margin-bottom:4px"&gt;"${lie.text}"&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:11px;color:#888;margin-bottom:10px"&gt;→ ${lie.target} · ${lie.type}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button class="btn btn-danger btn-small" onclick="openCallout(${lie.id})"&gt;CALL OUT&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;`).join("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>cs.style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Log Original Lie ──────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.logOriginalLie = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const text = el("orig-lie").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const target = el("orig-target").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!text || !target) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lie = { id: Date.now(), type: "original", text, target, time: ts(), caught: false, lierId: myId, lierName: myName };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const fresh = await readGame(roomCode);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!fresh) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const me = fresh.players[myId];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updatedLies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const allLies = Array.isArray(fresh.allLies) ? [...fresh.allLies, lie] : [lie];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>fresh.players[myId] = { ...me, points: me.points + 1, lies: updatedLies };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>fresh.allLies = allLies;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(roomCode, fresh);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("orig-lie").value = ""; el("orig-target").value = "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showScreen("game");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showToast("+1 point — lie logged 🐍");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Log Build Lie ─────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.logBuildLie = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const source = el("build-source").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const text = el("build-lie").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const target = el("build-target").value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!source || !text || !target) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lie = { id: Date.now(), type: "build", text, target, builtFrom: source, time: ts(), caught: false, lierId: myId, lierName: myName };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const fresh = await readGame(roomCode);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!fresh) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const me = fresh.players[myId];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const updatedLies = Array.isArray(me.lies) ? [...me.lies, lie] : [lie];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const allLies = Array.isArray(fresh.allLies) ? [...fresh.allLies, lie] : [lie];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>fresh.players[myId] = { ...me, points: me.points + 2, lies: updatedLies };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>fresh.allLies = allLies;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(roomCode, fresh);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("build-source").value = ""; el("build-lie").value = ""; el("build-target").value = "";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showScreen("game");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showToast("+2 points — carry successful 🔱");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Callout ───────────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.openCallout = function(lieId) {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lie = (currentGame.allLies || []).find(l =&gt; l.id == lieId);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!lie) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pendingCallout = lie;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("modal-lie-text").textContent = `"${lie.text}"`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("modal-lie-meta").textContent = `told to: ${lie.target} at ${lie.time}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("modal-body").textContent = `${lie.lierName} loses their point(s) and drinks.`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("modal-overlay").classList.add("active");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.closeModal = function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("modal-overlay").classList.remove("active");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>pendingCallout = null;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.confirmCallout = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!pendingCallout) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const lie = pendingCallout;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const fresh = await readGame(roomCode);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!fresh) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const liar = fresh.players[lie.lierId];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (liar) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const deduct = lie.type === "build" ? 2 : 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>fresh.players[lie.lierId] = { ...liar, points: Math.max(0, liar.points - deduct), drinks: liar.drinks + 1,</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lies: (liar.lies || []).map(l =&gt; l.id == lie.id ? {...l, caught: true} : l) };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>fresh.allLies = (fresh.allLies || []).map(l =&gt; l.id == lie.id ? {...l, caught: true} : l);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>await writeGame(roomCode, fresh);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>closeModal();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>showToast("Called out! They drink 🍺", "#ff4444");</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Force refresh ─────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>window.forceRefresh = async function() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const g = await readGame(roomCode);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (g) { currentGame = g; renderGame(); }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Leaderboard ───────────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>function renderLeaderboard() {</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (!currentGame) return;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const players = Object.values(currentGame.players || {}).sort((a,b) =&gt; b.points - a.points);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>el("lb-players").innerHTML = players.map((p, i) =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="card ${i===0?'winner':''}" style="${i===0?'border-color:#c8f03d':''};margin-bottom:10px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="card-row mb8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="display:flex;align-items:center;gap:12px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:18px"&gt;${i===0?"🏆":"#"+(i+1)}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:16px;font-weight:bold"&gt;${p.name}${p.id===myId?" 👈":""}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="pts-big ${i===0?'accent':''}"&gt;${p.points}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="stat-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;${(p.lies||[]).filter(l=&gt;!l.caught).length} active&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span&gt;${(p.lies||[]).filter(l=&gt;l.caught).length} caught&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span style="color:${p.drinks&gt;0?'#ff4444':'#888'}"&gt;${p.drinks} drinks 🍺&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;`).join("");</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const allLies = currentGame.allLies || [];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ls = el("lb-ledger-section");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (allLies.length &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ls.style.display = "block";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el("lb-ledger").innerHTML = allLies.map(lie =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="ledger-entry ${lie.type==='build'?'build':''} ${lie.caught?'caught':''}"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="display:flex;justify-content:space-between;margin-bottom:2px"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:11px;font-weight:bold;color:${lie.type==='build'?'#c8f03d':'#888'}"&gt;${lie.lierName} · ${lie.type}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;span style="font-size:10px;color:#888"&gt;${lie.time}${lie.caught?" · CAUGHT":""}&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:12px"&gt;${lie.text}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="font-size:11px;color:#888;margin-top:2px"&gt;→ ${lie.target}${lie.builtFrom?` (built from ${lie.builtFrom})`:""}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;`).join("");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ls.style.display = "none";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// ── Enter key support ─────────────────────────────────────────────</p>
+<p class="p1"><span class="Apple-converted-space">  </span>el("create-name").addEventListener("keydown", e =&gt; e.key==="Enter" &amp;&amp; window.createGame());</p>
+<p class="p1"><span class="Apple-converted-space">  </span>el("join-name").addEventListener("keydown", e =&gt; e.key==="Enter" &amp;&amp; window.joinGame());</p>
+<p class="p1"><span class="Apple-converted-space">  </span>el("join-code").addEventListener("input", e =&gt; e.target.value = e.target.value.toUpperCase());</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>// Init firebase on load silently</p>
+<p class="p1"><span class="Apple-converted-space">  </span>initFirebase();</p>
+<p class="p1">&lt;/script&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;!-- Setup instructions (hidden in normal use) --&gt;</p>
+<p class="p1">&lt;div style="display:none" id="setup-note"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>To host your own game, create a free Firebase project at console.firebase.google.com,</p>
+<p class="p1"><span class="Apple-converted-space">  </span>enable Realtime Database, set rules to allow read/write, and replace the firebaseConfig</p>
+<p class="p1"><span class="Apple-converted-space">  </span>object in this file with your own config.</p>
+<p class="p1">&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
